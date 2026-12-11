@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -38,7 +39,9 @@ export default defineConfig({
       fallbacks: ['ui-serif', 'Georgia', 'serif'],
     },
   ],
-  integrations: [react()],
+  // MDX for research themes and projects. It uses the same Markdown processor
+  // (Astro's default, Sätteri) as .md files.
+  integrations: [mdx(), react()],
   vite: {
     plugins: [tailwindcss()]
   }

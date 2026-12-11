@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Tailwind scans project files for class names. Content and data files hold
+   prose, not markup, so ordinary words in them ("grid", "inline") would
+   otherwise generate unused utilities. Components used inside MDX live in
+   src/components/ and are still scanned. */
+@source not "../content";
+@source not "../data";
+@source not "../content.config.ts";
+
 /* -------------------------------------------------------------------------
  * Design tokens
  *

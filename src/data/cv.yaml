@@ -1,0 +1,82 @@
+# Curriculum vitae data.
+#
+# Validated against the `cv` schema in src/content.config.ts on every
+# `npm run dev`, `npm run check` and `npm run build`. Misspelled field names,
+# missing required fields and malformed dates or URLs fail with a message
+# naming the problem.
+#
+# Conventions
+#   - Dates are a year or year-month: 2024 or "2024-09". Quote year-months.
+#   - `end` may also be "present"; leave it out for single-date items.
+#   - Entries are listed in the order written; put the most recent first.
+#   - Optional fields can simply be left out.
+#   - To add an entry, copy the commented example under a section, remove the
+#     leading "# " on each line, replace the `[]` after the section name with
+#     nothing, and fill in real details.
+
+# Downloadable PDF, stored at public/cv/cv.pdf. Uncomment once it exists.
+# pdf: /cv/cv.pdf
+
+education: []
+#  - degree: Ph.D.                       # required
+#    field: Computational Mathematics
+#    institution: Example University     # required
+#    location: City, Country
+#    start: 2022
+#    end: present
+#    thesis: Thesis title
+#    advisors: [Advisor Name]
+#    description: One or two sentences.
+#    url: https://example.edu/program
+
+positions: []
+#  - role: Graduate Research Assistant   # required
+#    institution: Example University     # required
+#    department: Department of Mathematics
+#    location: City, Country
+#    start: "2023-09"                    # required
+#    end: present
+#    description: One or two sentences.
+#    url: https://example.edu/group
+
+research: []
+#  - title: Project or role title        # required
+#    institution: Example Laboratory     # required
+#    location: City, Country
+#    supervisors: [Supervisor Name]
+#    start: "2021-06"                    # required
+#    end: "2021-08"
+#    description: One or two sentences.
+#    url: https://example.org/project
+
+# IDs of entries in src/content/publications/ to highlight on the CV page
+# (the file name without .md). Leave empty to list every publication.
+publications: []
+#  - 2025-author-short-title
+
+awards: []
+#  - title: Award name                   # required
+#    issuer: Awarding organization
+#    date: 2024                          # required
+#    description: One sentence.
+#    url: https://example.org/award
+
+teaching: []
+#  - role: Teaching Assistant            # required
+#    course: MATH 000, Course Title      # required
+#    institution: Example University     # required
+#    term: Fall 2024
+#    description: One sentence.
+#    url: https://example.edu/course
+
+service: []
+#  - role: Reviewer                      # required
+#    organization: Journal or society    # required
+#    start: 2024
+#    end: present
+#    description: One sentence.
+#    url: https://example.org
+
+skills: []
+#  - category: Programming               # required
+#    items: [Language A, Language B]     # required, at least one
