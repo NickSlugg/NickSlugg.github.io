@@ -1,0 +1,18 @@
+---
+/**
+ * Wrapper for rendered Markdown and MDX. Applies long-form text styles
+ * (src/styles/prose.css) and loads the KaTeX stylesheet, so every page that
+ * renders content gets math styles by using this component.
+ */
+import '../../styles/math.css';
+
+export interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['prose-content', className]}>
+  <slot />
+</div>

@@ -1,11 +1,192 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import CVItem from '../../components/content/CVItem.astro';
+import EmptyState from '../../components/content/EmptyState.astro';
+import PublicationEntry from '../../components/content/PublicationEntry.astro';
+import { checkCVPublications, getCV, getPublications } from '../../lib/collections';
+import { formatCVDate, formatCVRange } from '../../lib/format';
+
+const cv = await getCV();
+
+// Publications: those listed in cv.yaml (missing IDs are reported by the
+// helper and skipped), or every publication when the list is empty.
+const listsPublications = cv.publications.length > 0;
+const publications = listsPublications ? (await checkCVPublications(cv)).publications : await getPublications();
+
+const plural = (count: number, one: string, many: string) => (count === 1 ? one : many);
+
+const isEmpty =
+  !cv.pdf &&
+  publications.length === 0 &&
+  [cv.education, cv.positions, cv.research, cv.awards, cv.teaching, cv.service, cv.skills].every(
+    (section) => section.length === 0,
+  );
+
+// The first section follows the page header's rule, so it drops its own.
+const sectionClass = 'first-of-type:mt-0 first-of-type:border-t-0 first-of-type:pt-0';
 ---
 
 <BaseLayout title="CV" description="Curriculum vitae.">
   <div class="layout-reading">
-    <PageHeader title="CV" lede="[A one-line summary and a link to the downloadable PDF.]" />
-    <p class="text-muted">[Education, research experience, teaching, awards and service will appear here.]</p>
+    <PageHeader title="CV" lede="Curriculum vitae.">
+      {
+        cv.pdf && (
+          <p class="mt-4">
+            <a href={cv.pdf}>Download the CV as a PDF</a>
+          </p>
+        )
+      }
+    </PageHeader>
+
+    {isEmpty && <EmptyState message="The CV has not been added yet." />}
+
+    {
+      cv.education.length > 0 && (
+        <Section title="Education" id="education" class={sectionClass}>
+          <ul>
+            {cv.education.map((item) => (
+              <CVItem
+                title={item.field ? `${item.degree}, ${item.field}` : item.degree}
+                url={item.url}
+                dates={formatCVRange(item.start, item.end)}
+                context={[item.institution, item.location]}
+                notes={[
+                  item.thesis && `Thesis: ${item.thesis}`,
+                  item.advisors.length > 0 &&
+                    `${plural(item.advisors.length, 'Advisor', 'Advisors')}: ${item.advisors.join(', ')}`,
+                ].filter((note): note is string => typeof note === 'string')}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      cv.positions.length > 0 && (
+        <Section title="Academic positions" id="positions" class={sectionClass}>
+          <ul>
+            {cv.positions.map((item) => (
+              <CVItem
+                title={item.role}
+                url={item.url}
+                dates={formatCVRange(item.start, item.end)}
+                context={[item.department, item.institution, item.location]}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      cv.research.length > 0 && (
+        <Section title="Research experience" id="research-experience" class={sectionClass}>
+          <ul>
+            {cv.research.map((item) => (
+              <CVItem
+                title={item.title}
+                url={item.url}
+                dates={formatCVRange(item.start, item.end)}
+                context={[item.institution, item.location]}
+                notes={[
+                  item.supervisors.length > 0
+                    ? `${plural(item.supervisors.length, 'Supervisor', 'Supervisors')}: ${item.supervisors.join(', ')}`
+                    : undefined,
+                ]}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      publications.length > 0 && (
+        <Section
+          title={listsPublications ? 'Selected publications' : 'Publications'}
+          id="publications"
+          class={sectionClass}
+        >
+          {publications.map((publication) => (
+            <PublicationEntry publication={publication} />
+          ))}
+        </Section>
+      )
+    }
+
+    {
+      cv.awards.length > 0 && (
+        <Section title="Awards and honors" id="awards" class={sectionClass}>
+          <ul>
+            {cv.awards.map((item) => (
+              <CVItem
+                title={item.title}
+                url={item.url}
+                dates={formatCVDate(item.date)}
+                context={[item.issuer]}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      cv.teaching.length > 0 && (
+        <Section title="Teaching" id="teaching" class={sectionClass}>
+          <ul>
+            {cv.teaching.map((item) => (
+              <CVItem
+                title={item.course}
+                url={item.url}
+                dates={item.term}
+                context={[item.role, item.institution]}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      cv.service.length > 0 && (
+        <Section title="Service" id="service" class={sectionClass}>
+          <ul>
+            {cv.service.map((item) => (
+              <CVItem
+                title={item.role}
+                url={item.url}
+                dates={formatCVRange(item.start, item.end)}
+                context={[item.organization]}
+                description={item.description}
+              />
+            ))}
+          </ul>
+        </Section>
+      )
+    }
+
+    {
+      cv.skills.length > 0 && (
+        <Section title="Skills" id="skills" class={sectionClass}>
+          <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-[12rem_1fr]">
+            {cv.skills.map((group) => (
+              <>
+                <dt class="font-semibold">{group.category}</dt>
+                <dd class="text-muted">{group.items.join(', ')}</dd>
+              </>
+            ))}
+          </dl>
+        </Section>
+      )
+    }
   </div>
 </BaseLayout>

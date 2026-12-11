@@ -57,9 +57,12 @@ const publications = defineCollection({
       .string()
       .regex(/^10\.\d{4,9}\/\S+$/, 'Expected a bare DOI such as 10.1234/abcd.5678 (no https://doi.org/ prefix)')
       .optional(),
-    /** arXiv identifier, e.g. `2401.01234` or `math/0601001`, optionally with a version. */
+    /**
+     * arXiv identifier, e.g. `2401.01234` or `math/0601001`, optionally with a version.
+     * Must be quoted in YAML: unquoted, 2401.01230 is read as a number and loses digits.
+     */
     arxiv: z
-      .string()
+      .string({ error: 'Quote the arXiv identifier in YAML, e.g. arxiv: "2401.01234"' })
       .regex(
         /^(\d{4}\.\d{4,5}|[a-z-]+(\.[A-Z]{2})?\/\d{7})(v\d+)?$/,
         'Expected an arXiv identifier such as 2401.01234 or math/0601001',

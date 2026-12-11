@@ -1,0 +1,75 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Section from '../../components/Section.astro';
+import Prose from '../../components/content/Prose.astro';
+import PublicationEntry from '../../components/content/PublicationEntry.astro';
+import ProjectEntry from '../../components/content/ProjectEntry.astro';
+import {
+  getProjectsForTheme,
+  getPublicationsForTheme,
+  getResearchThemes,
+  type ResearchTheme,
+} from '../../lib/collections';
+
+// One page per theme. Drafts are excluded in production by getResearchThemes.
+export const getStaticPaths = (async () => {
+  const themes = await getResearchThemes();
+  return themes.map((theme) => ({ params: { id: theme.id }, props: { theme } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  theme: ResearchTheme;
+}
+
+const { theme } = Astro.props;
+const { Content } = await render(theme);
+const publications = await getPublicationsForTheme(theme.id);
+const projects = await getProjectsForTheme(theme.id);
+---
+
+<BaseLayout title={theme.data.title} description={theme.data.summary}>
+  <article class="layout-reading">
+    <nav aria-label="Breadcrumb" class="mb-3 text-meta"><a href="/research/">Research</a></nav>
+    <PageHeader title={theme.data.title} lede={theme.data.summary} />
+
+    {
+      theme.data.questions.length > 0 && (
+        <section aria-labelledby="questions-heading" class="mb-10">
+          <h2 id="questions-heading" class="text-h3">Current questions</h2>
+          <ul class="mt-3 list-disc space-y-1 pl-5 marker:text-muted">
+            {theme.data.questions.map((question) => (
+              <li>{question}</li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <Prose>
+      <Content />
+    </Prose>
+
+    {
+      publications.length > 0 && (
+        <Section title="Related publications" id="related-publications">
+          {publications.map((publication) => (
+            <PublicationEntry publication={publication} />
+          ))}
+        </Section>
+      )
+    }
+
+    {
+      projects.length > 0 && (
+        <Section title="Related projects" id="related-projects">
+          {projects.map((project) => (
+            <ProjectEntry project={project} headingLevel={3} />
+          ))}
+        </Section>
+      )
+    }
+  </article>
+</BaseLayout>

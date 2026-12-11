@@ -1,0 +1,54 @@
+---
+/**
+ * One project in a list: optional image, title linking to the project page,
+ * summary, status and date, research themes, and links when present.
+ */
+import { Image } from 'astro:assets';
+import TopicLinks from './TopicLinks.astro';
+import ProjectLinks from './ProjectLinks.astro';
+import { getProjectTopics, type Project } from '../../lib/collections';
+import { formatMonthYear, isoDate, projectStatusLabels } from '../../lib/format';
+
+export interface Props {
+  project: Project;
+  /** Heading level for the title, to fit the surrounding outline. */
+  headingLevel?: 2 | 3;
+}
+
+const { project, headingLevel = 2 } = Astro.props;
+const { data } = project;
+const Heading = `h${headingLevel}` as 'h2' | 'h3';
+const themes = await getProjectTopics(project);
+---
+
+<article class="flex flex-col gap-5 border-b border-border py-8 first:pt-0 last:border-b-0 sm:flex-row sm:gap-8">
+  {
+    data.image && data.imageAlt && (
+      <Image
+        src={data.image}
+        alt={data.imageAlt}
+        width={320}
+        class="h-auto w-full shrink-0 self-start border border-border bg-surface sm:w-40"
+      />
+    )
+  }
+  <div class="min-w-0">
+    <Heading class="text-h3">
+      <a href={`/projects/${project.id}/`} class="text-ink no-underline hover:underline">{data.title}</a>
+    </Heading>
+    <p class="mt-2">{data.summary}</p>
+    {
+      (data.status || data.date) && (
+        <p class="mt-2 text-meta text-muted">
+          {data.status && projectStatusLabels[data.status]}
+          {data.status && data.date && ' · '}
+          {data.date && <time datetime={isoDate(data.date)}>{formatMonthYear(data.date)}</time>}
+        </p>
+      )
+    }
+    <div class="mt-2">
+      <TopicLinks themes={themes} />
+    </div>
+    <ProjectLinks project={project} class="mt-3" />
+  </div>
+</article>

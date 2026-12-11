@@ -1,0 +1,104 @@
+---
+/**
+ * One publication: citation, available links, research themes, and the
+ * abstract and BibTeX in collapsible sections (native <details>, no script).
+ * Links appear only for fields the entry provides.
+ */
+import { render } from 'astro:content';
+import Prose from './Prose.astro';
+import TopicLinks from './TopicLinks.astro';
+import { getPublicationTopics, type Publication } from '../../lib/collections';
+import {
+  arxivUrl,
+  doiUrl,
+  formatAuthors,
+  publicationStatusLabels,
+  publicationTypeLabels,
+} from '../../lib/format';
+
+export interface Props {
+  publication: Publication;
+}
+
+const { publication } = Astro.props;
+const { data } = publication;
+
+const themes = await getPublicationTopics(publication);
+const hasAbstract = Boolean(publication.body?.trim());
+const { Content } = await render(publication);
+
+const links = [
+  data.doi && { label: 'DOI', href: doiUrl(data.doi) },
+  data.arxiv && { label: 'arXiv', href: arxivUrl(data.arxiv) },
+  data.pdf && { label: 'PDF', href: data.pdf },
+  data.code && { label: 'Code', href: data.code },
+].filter((link): link is { label: string; href: string } => Boolean(link));
+
+// "Journal article · Example Journal · 2026 · Submitted"; status shown unless published.
+const details = [
+  publicationTypeLabels[data.type],
+  data.venue,
+  String(data.year),
+  data.status && data.status !== 'published' ? publicationStatusLabels[data.status] : undefined,
+].filter(Boolean);
+---
+
+<article id={publication.id} class="scroll-mt-8 border-b border-border py-6 first:pt-0 last:border-b-0">
+  <h3 class="text-h3">{data.title}</h3>
+  <p class="mt-1">{formatAuthors(data.authors)}</p>
+  <p class="mt-1 text-meta text-muted">{details.join(' · ')}</p>
+
+  <div class="mt-2">
+    <TopicLinks themes={themes} />
+  </div>
+
+  {
+    links.length > 0 && (
+      <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-meta">
+        {links.map(({ label, href }) => (
+          <li>
+            <a href={href}>
+              {label}
+              <span class="sr-only"> for {data.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    hasAbstract && (
+      <details class="disclosure mt-3">
+        <summary>Abstract</summary>
+        <Prose class="mt-3">
+          <Content />
+        </Prose>
+      </details>
+    )
+  }
+
+  {
+    data.bibtex && (
+      <details class="disclosure mt-3">
+        <summary>BibTeX</summary>
+        <pre class="mt-3 overflow-x-auto border border-border bg-surface p-4 text-[0.8125rem] leading-relaxed"><code>{data.bibtex.trim()}</code></pre>
+      </details>
+    )
+  }
+</article>
+
+<style>
+  /* Disclosure toggles styled as quiet text controls with the standard marker. */
+  .disclosure > summary {
+    width: fit-content;
+    cursor: pointer;
+    color: var(--color-navy);
+    font-size: var(--text-meta);
+  }
+
+  .disclosure > summary:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

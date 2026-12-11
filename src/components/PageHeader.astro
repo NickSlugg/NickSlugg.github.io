@@ -1,6 +1,7 @@
 ---
 /**
- * Title block for inner pages: an <h1> and an optional introductory paragraph.
+ * Title block for inner pages: an <h1>, an optional introductory paragraph,
+ * and optional extra content (such as metadata) passed as children.
  */
 export interface Props {
   title: string;
@@ -14,4 +15,5 @@ const { title, lede } = Astro.props;
 <header class="mb-12 border-b border-border pb-8">
   <h1>{title}</h1>
   {lede && <p class="mt-4 text-lede text-muted">{lede}</p>}
+  <slot />
 </header>

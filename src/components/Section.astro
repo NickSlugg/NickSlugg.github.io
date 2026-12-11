@@ -7,13 +7,15 @@ export interface Props {
   title: string;
   /** Used for the heading id; must be unique on the page. */
   id: string;
+  /** Extra classes, e.g. to adjust spacing in a particular context. */
+  class?: string;
 }
 
-const { title, id } = Astro.props;
+const { title, id, class: className } = Astro.props;
 const headingId = `${id}-heading`;
 ---
 
-<section id={id} aria-labelledby={headingId} class="mt-14 border-t border-border pt-8">
+<section id={id} aria-labelledby={headingId} class:list={['mt-14 border-t border-border pt-8', className]}>
   <h2 id={headingId} class="mb-4">{title}</h2>
   <slot />
 </section>

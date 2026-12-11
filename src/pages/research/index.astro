@@ -1,11 +1,40 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import EmptyState from '../../components/content/EmptyState.astro';
+import { getResearchThemes } from '../../lib/collections';
+
+const themes = await getResearchThemes();
 ---
 
 <BaseLayout title="Research" description="Research themes and current questions.">
   <div class="layout-reading">
-    <PageHeader title="Research" lede="[A short overview of the research themes and the questions currently being pursued.]" />
-    <p class="text-muted">[Research themes, descriptions and figures will appear here.]</p>
+    <PageHeader title="Research" lede="Research themes and the questions currently being pursued." />
+
+    {
+      themes.length === 0 ? (
+        <EmptyState message="No research themes are listed yet." />
+      ) : (
+        <ul>
+          {themes.map((theme) => (
+            <li class="border-b border-border py-8 first:pt-0 last:border-b-0">
+              <h2 class="text-h2">
+                <a href={`/research/${theme.id}/`} class="text-ink no-underline hover:underline">
+                  {theme.data.title}
+                </a>
+              </h2>
+              <p class="mt-2">{theme.data.summary}</p>
+              {theme.data.questions.length > 0 && (
+                <ul class="mt-4 list-disc space-y-1 pl-5 text-muted marker:text-border">
+                  {theme.data.questions.map((question) => (
+                    <li>{question}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </div>
 </BaseLayout>

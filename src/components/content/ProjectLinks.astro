@@ -1,0 +1,32 @@
+---
+/**
+ * Repository and demo links for a project; renders nothing when neither exists.
+ */
+import type { Project } from '../../lib/collections';
+
+export interface Props {
+  project: Project;
+  class?: string;
+}
+
+const { project, class: className } = Astro.props;
+const links = [
+  project.data.repository && { label: 'Repository', href: project.data.repository },
+  project.data.demo && { label: 'Demo', href: project.data.demo },
+].filter((link): link is { label: string; href: string } => Boolean(link));
+---
+
+{
+  links.length > 0 && (
+    <ul class:list={['flex flex-wrap gap-x-5 gap-y-1 text-meta', className]}>
+      {links.map(({ label, href }) => (
+        <li>
+          <a href={href}>
+            {label}
+            <span class="sr-only"> for {project.data.title}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}

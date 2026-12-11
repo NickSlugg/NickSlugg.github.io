@@ -1,0 +1,12 @@
+---
+/**
+ * Shown in place of a list that has no entries yet.
+ */
+export interface Props {
+  message: string;
+}
+
+const { message } = Astro.props;
+---
+
+<p class="border-y border-border py-8 text-muted">{message}</p>

@@ -1,0 +1,28 @@
+---
+/**
+ * Links to the research themes an entry belongs to. Renders nothing when the
+ * list is empty. Pass themes already resolved by getPublicationTopics or
+ * getProjectTopics, so missing and draft themes are handled in one place.
+ */
+import type { ResearchTheme } from '../../lib/collections';
+
+export interface Props {
+  themes: ResearchTheme[];
+}
+
+const { themes } = Astro.props;
+---
+
+{
+  themes.length > 0 && (
+    <p class="text-meta text-muted">
+      <span>Research {themes.length === 1 ? 'theme' : 'themes'}: </span>
+      {themes.map((theme, index) => (
+        <>
+          {index > 0 && ', '}
+          <a href={`/research/${theme.id}/`}>{theme.data.title}</a>
+        </>
+      ))}
+    </p>
+  )
+}

@@ -91,6 +91,30 @@ async function resolveTopics(
   return themes.filter((theme): theme is ResearchTheme => theme !== undefined);
 }
 
+/** Publications grouped by year, newest year first; order within a year is kept. */
+export function groupPublicationsByYear(publications: Publication[]): { year: number; publications: Publication[] }[] {
+  const groups = new Map<number, Publication[]>();
+  for (const publication of publications) {
+    const group = groups.get(publication.data.year) ?? [];
+    group.push(publication);
+    groups.set(publication.data.year, group);
+  }
+  return [...groups].sort(([a], [b]) => b - a).map(([year, publications]) => ({ year, publications }));
+}
+
+const listsTopic = (topics: ReferenceDataEntry<'research'>[], themeId: string) =>
+  topics.some((topic) => topic.id === themeId);
+
+/** Publications that list the given research theme in `topics`, newest first. */
+export async function getPublicationsForTheme(themeId: string): Promise<Publication[]> {
+  return (await getPublications()).filter((p) => listsTopic(p.data.topics, themeId));
+}
+
+/** Projects that list the given research theme in `topics`, in project order. */
+export async function getProjectsForTheme(themeId: string): Promise<Project[]> {
+  return (await getProjects()).filter((p) => listsTopic(p.data.topics, themeId));
+}
+
 /** Research themes a publication belongs to, in the order listed in its frontmatter. */
 export function getPublicationTopics(publication: Publication): Promise<ResearchTheme[]> {
   return resolveTopics(publication.data.topics, `Publication "${publication.id}"`);

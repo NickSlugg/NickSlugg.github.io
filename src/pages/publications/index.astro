@@ -1,11 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import EmptyState from '../../components/content/EmptyState.astro';
+import PublicationEntry from '../../components/content/PublicationEntry.astro';
+import { getPublications, groupPublicationsByYear } from '../../lib/collections';
+
+const years = groupPublicationsByYear(await getPublications());
 ---
 
-<BaseLayout title="Publications" description="Publications, preprints and abstracts.">
+<BaseLayout title="Publications" description="Publications and preprints, newest first.">
   <div class="layout-reading">
-    <PageHeader title="Publications" lede="[A short note on the publication list, e.g. where to find a full list on Google Scholar.]" />
-    <p class="text-muted">[The publication list, with abstracts and links, will appear here.]</p>
+    <PageHeader title="Publications" lede="Publications and preprints, newest first." />
+
+    {
+      years.length === 0 ? (
+        <EmptyState message="No publications are listed yet." />
+      ) : (
+        years.map(({ year, publications }) => (
+          <section aria-labelledby={`year-${year}`} class="mb-12">
+            <h2 id={`year-${year}`} class="mb-6 border-b border-border pb-2 text-h2 tabular-nums">
+              {year}
+            </h2>
+            {publications.map((publication) => (
+              <PublicationEntry publication={publication} />
+            ))}
+          </section>
+        ))
+      )
+    }
   </div>
 </BaseLayout>
