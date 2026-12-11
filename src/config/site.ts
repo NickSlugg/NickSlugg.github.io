@@ -30,3 +30,26 @@ export const nav: readonly NavItem[] = [
   { label: 'CV', href: '/cv/' },
   { label: 'Contact', href: '/contact/' },
 ];
+
+/**
+ * Contact details shown on /contact/. Leave a field undefined until a real
+ * value exists: only the channels filled in here appear on the page. If none
+ * is filled in, the page shows a visible placeholder instead.
+ */
+export interface Contact {
+  /** Academic email address, e.g. 'name@university.edu'. */
+  email?: string;
+  /** Google Scholar profile URL. */
+  scholar?: string;
+  /** ORCID iD URL, e.g. 'https://orcid.org/0000-0000-0000-0000'. */
+  orcid?: string;
+  /** GitHub profile URL. */
+  github?: string;
+  /** LinkedIn profile URL. */
+  linkedin?: string;
+}
+
+export const contact: Contact = {
+  // The account that owns this site's repository (see `site.repository`).
+  github: 'https://github.com/NickSlugg',
+};

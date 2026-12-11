@@ -3,19 +3,23 @@
  * Links to the research themes an entry belongs to. Renders nothing when the
  * list is empty. Pass themes already resolved by getPublicationTopics or
  * getProjectTopics, so missing and draft themes are handled in one place.
+ * A theme whose page is the one being viewed is left out, so a theme's own
+ * page doesn't link to itself.
  */
 import type { ResearchTheme } from '../../lib/collections';
 
 export interface Props {
   themes: ResearchTheme[];
+  class?: string;
 }
 
-const { themes } = Astro.props;
+const { class: className } = Astro.props;
+const themes = Astro.props.themes.filter((theme) => `/research/${theme.id}/` !== Astro.url.pathname);
 ---
 
 {
   themes.length > 0 && (
-    <p class="text-meta text-muted">
+    <p class:list={['text-meta text-muted', className]}>
       <span>Research {themes.length === 1 ? 'theme' : 'themes'}: </span>
       {themes.map((theme, index) => (
         <>

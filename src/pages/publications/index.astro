@@ -8,7 +8,7 @@ import { getPublications, groupPublicationsByYear } from '../../lib/collections'
 const years = groupPublicationsByYear(await getPublications());
 ---
 
-<BaseLayout title="Publications" description="Publications and preprints, newest first.">
+<BaseLayout title="Publications" description="Publications and preprints, with abstracts, links and BibTeX.">
   <div class="layout-reading">
     <PageHeader title="Publications" lede="Publications and preprints, newest first." />
 

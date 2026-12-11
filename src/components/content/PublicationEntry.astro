@@ -3,6 +3,10 @@
  * One publication: citation, available links, research themes, and the
  * abstract and BibTeX in collapsible sections (native <details>, no script).
  * Links appear only for fields the entry provides.
+ *
+ * `compact` (for summaries such as the home page) keeps the citation and links,
+ * links the title to the full entry on /publications/, and leaves out the
+ * themes, abstract and BibTeX.
  */
 import { render } from 'astro:content';
 import Prose from './Prose.astro';
@@ -18,13 +22,14 @@ import {
 
 export interface Props {
   publication: Publication;
+  compact?: boolean;
 }
 
-const { publication } = Astro.props;
+const { publication, compact = false } = Astro.props;
 const { data } = publication;
 
-const themes = await getPublicationTopics(publication);
-const hasAbstract = Boolean(publication.body?.trim());
+const themes = compact ? [] : await getPublicationTopics(publication);
+const hasAbstract = !compact && Boolean(publication.body?.trim());
 const { Content } = await render(publication);
 
 const links = [
@@ -44,13 +49,21 @@ const details = [
 ---
 
 <article id={publication.id} class="scroll-mt-8 border-b border-border py-6 first:pt-0 last:border-b-0">
-  <h3 class="text-h3">{data.title}</h3>
+  <h3 class="text-h3">
+    {
+      compact ? (
+        <a href={`/publications/#${publication.id}`} class="text-ink no-underline hover:underline">
+          {data.title}
+        </a>
+      ) : (
+        data.title
+      )
+    }
+  </h3>
   <p class="mt-1">{formatAuthors(data.authors)}</p>
   <p class="mt-1 text-meta text-muted">{details.join(' · ')}</p>
 
-  <div class="mt-2">
-    <TopicLinks themes={themes} />
-  </div>
+  <TopicLinks themes={themes} class="mt-2" />
 
   {
     links.length > 0 && (
@@ -79,7 +92,7 @@ const details = [
   }
 
   {
-    data.bibtex && (
+    !compact && data.bibtex && (
       <details class="disclosure mt-3">
         <summary>BibTeX</summary>
         <pre class="mt-3 overflow-x-auto border border-border bg-surface p-4 text-[0.8125rem] leading-relaxed"><code>{data.bibtex.trim()}</code></pre>

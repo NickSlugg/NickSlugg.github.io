@@ -1,11 +1,57 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import { contact } from '../../config/site';
+
+// Shown in this order. Only channels with a value in src/config/site.ts appear;
+// a placeholder is shown when none has one.
+const channels = [
+  { key: 'email', label: 'Email' },
+  { key: 'scholar', label: 'Google Scholar' },
+  { key: 'orcid', label: 'ORCID' },
+  { key: 'github', label: 'GitHub' },
+  { key: 'linkedin', label: 'LinkedIn' },
+] as const;
+
+// Profile URLs are shown without the scheme, e.g. "github.com/name".
+const displayUrl = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+interface Listed {
+  label: string;
+  href: string;
+  text: string;
+}
+
+const listed = channels.flatMap(({ key, label }): Listed[] => {
+  const value = contact[key];
+  if (!value) return [];
+  return key === 'email'
+    ? [{ label, href: `mailto:${value}`, text: value }]
+    : [{ label, href: value, text: displayUrl(value) }];
+});
+// Placeholder text for a page with no configured channels.
+const channelList = new Intl.ListFormat('en', { type: 'conjunction' }).format(channels.map(({ label }) => label));
 ---
 
-<BaseLayout title="Contact" description="How to get in touch.">
+<BaseLayout title="Contact" description="Contact details and academic profiles.">
   <div class="layout-reading">
     <PageHeader title="Contact" lede="[A short note on preferred ways to get in touch.]" />
-    <p class="text-muted">[Academic email, Google Scholar, ORCID, GitHub and LinkedIn links will appear here.]</p>
+
+    {
+      listed.length === 0 ? (
+        <p class="text-muted">[{channelList} details will appear here.]</p>
+      ) : (
+        <dl class="grid gap-x-8 gap-y-3 sm:grid-cols-[12rem_1fr]">
+          {listed.map(({ label, href, text }) => (
+            <>
+              <dt class="font-semibold">{label}</dt>
+              <dd class="min-w-0 break-words">
+                <a href={href}>{text}</a>
+              </dd>
+            </>
+          ))}
+        </dl>
+      )
+    }
   </div>
 </BaseLayout>

@@ -1,12 +1,15 @@
 ---
 /**
- * Shown in place of a list that has no entries yet.
+ * Shown in place of a list that has no entries yet. The default fills a
+ * page's main list; `section` is a plain line for use inside a <Section>,
+ * which already has its own rule.
  */
 export interface Props {
   message: string;
+  variant?: 'page' | 'section';
 }
 
-const { message } = Astro.props;
+const { message, variant = 'page' } = Astro.props;
 ---
 
-<p class="border-y border-border py-8 text-muted">{message}</p>
+<p class:list={['text-muted', variant === 'page' && 'border-y border-border py-8']}>{message}</p>

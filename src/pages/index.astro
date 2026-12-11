@@ -1,11 +1,20 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Section from '../components/Section.astro';
+import EmptyState from '../components/content/EmptyState.astro';
+import PublicationEntry from '../components/content/PublicationEntry.astro';
 import { site } from '../config/site';
+import { getPublications, getResearchThemes, getSelectedPublications } from '../lib/collections';
 
 // Placeholder copy: replace with real details. Nothing here is factual yet.
 const role = '[Academic role, e.g. PhD student]';
 const affiliation = '[Department, University]';
+
+// Summaries only: details live on the Research and Publications pages.
+// Drafts are excluded in production by the helpers.
+const themes = await getResearchThemes();
+const selected = await getSelectedPublications();
+const hasPublications = (await getPublications()).length > 0;
 ---
 
 <BaseLayout>
@@ -36,6 +45,7 @@ const affiliation = '[Department, University]';
         <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
           <li><a href="/research/">Research</a></li>
           <li><a href="/publications/">Publications</a></li>
+          <li><a href="/projects/">Projects</a></li>
           <li><a href="/cv/">CV</a></li>
           <li><a href="/contact/">Contact</a></li>
         </ul>
@@ -43,13 +53,51 @@ const affiliation = '[Department, University]';
     </section>
 
     <Section title="Research interests" id="research-interests">
-      <p class="text-muted">[Research interests will be listed here.]</p>
+      {
+        themes.length === 0 ? (
+          <EmptyState message="No research themes are listed yet." variant="section" />
+        ) : (
+          <>
+            <ul class="space-y-5">
+              {themes.map((theme) => (
+                <li>
+                  <h3 class="text-h3">
+                    <a href={`/research/${theme.id}/`} class="text-ink no-underline hover:underline">
+                      {theme.data.title}
+                    </a>
+                  </h3>
+                  <p class="mt-1 text-muted">{theme.data.summary}</p>
+                </li>
+              ))}
+            </ul>
+            <p class="mt-6 text-meta">
+              <a href="/research/">Current questions and related work on the Research page</a>
+            </p>
+          </>
+        )
+      }
     </Section>
 
     <Section title="Selected publications" id="selected-publications">
-      <p class="text-muted">
-        [Selected publications will appear here once the publications collection exists.]
-      </p>
+      {
+        selected.length === 0 ? (
+          <EmptyState message="No selected publications are listed yet." variant="section" />
+        ) : (
+          <div>
+            {selected.map((publication) => (
+              <PublicationEntry publication={publication} compact />
+            ))}
+          </div>
+        )
+      }
+      {
+        hasPublications && (
+          // The last entry's bottom padding already provides the gap.
+          <p class:list={['text-meta', selected.length === 0 && 'mt-6']}>
+            <a href="/publications/">All publications</a>
+          </p>
+        )
+      }
     </Section>
   </div>
 </BaseLayout>

@@ -45,6 +45,9 @@ export default defineConfig({
   // `$$...$$` are typeset by KaTeX at build time (src/lib/math/katex.ts). MDX
   // inherits this processor, so .md and .mdx render math identically.
   markdown: {
+    // Light code-block theme to match the paper background; the default
+    // (github-dark) would put near-black blocks in an otherwise light page.
+    shikiConfig: { theme: 'github-light' },
     processor: satteri({
       features: { math: true },
       mdastPlugins: [katexPlugin],
