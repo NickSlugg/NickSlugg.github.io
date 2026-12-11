@@ -1,0 +1,38 @@
+---
+/**
+ * TeX in Astro templates, rendered at build time with the same options and
+ * macros as math in Markdown and MDX.
+ *
+ * In .astro files, always pass TeX through String.raw:
+ *
+ *   <Math expr={String.raw`x \in \R^n`} />
+ *   <Math expr={String.raw`\norm{x}_2 = \sqrt{\inner{x}{x}}`} display />
+ *
+ * Plain attribute strings in .astro files treat backslashes as escapes, so
+ * `expr="\times"` arrives as a tab followed by "imes" and `\\` as a single
+ * backslash. In MDX, plain strings are safe: <Math expr="\times" />.
+ */
+import '../styles/math.css';
+import { renderMath } from '../lib/math/katex';
+
+export interface Props {
+  /** TeX source, without surrounding $ delimiters. */
+  expr: string;
+  /** Render as a centered display equation instead of inline. */
+  display?: boolean;
+}
+
+const { expr, display = false } = Astro.props;
+
+// Catch the usual signs of a TeX string whose escapes were processed: control
+// characters that never occur in written TeX, or a newline directly followed by
+// a letter (as `\nabla`, `\neq` or `\norm` become).
+if (/[\b\t\v\f\r]|\n[A-Za-z]/.test(expr)) {
+  throw new Error(
+    `<Math expr=${JSON.stringify(expr)}>: the TeX looks escape-processed (e.g. "\\times" became a tab). ` +
+      'In .astro files write expr={String.raw`...`}. For intentional multi-line TeX, indent continuation lines.',
+  );
+}
+---
+
+<Fragment set:html={renderMath(expr, { display })} />

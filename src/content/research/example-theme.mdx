@@ -21,3 +21,31 @@ A placeholder section. Replace it with a description of the theme, its motivatio
 and how it connects to publications and projects.
 
 <aside>MDX allows HTML and components like this aside alongside ordinary Markdown.</aside>
+
+## Notation
+
+This section demonstrates mathematical typesetting with standard textbook notation.
+Inline math sits within a sentence: for a vector $x \in \R^n$, the Euclidean norm is
+$\norm{x}_2 = \sqrt{\inner{x}{x}}$, using the shared macros `\R`, `\norm` and `\inner`.
+
+Display math is set on its own line:
+
+$$
+\hat{x} = \argmin_{x \in \R^n} \norm{Ax - b}_2^2 ,
+\qquad
+A^\T A \hat{x} = A^\T b .
+$$
+
+Multi-line derivations use the `aligned` environment:
+
+$$
+\begin{aligned}
+  \int_0^1 x^2 \dd x &= \left[ \tfrac{1}{3} x^3 \right]_0^1 \\
+                     &= \tfrac{1}{3} .
+\end{aligned}
+$$
+
+import Math from '../../components/Math.astro';
+
+The `<Math>` component renders the same notation from a component:
+<Math expr="\abs{\lambda} \le \norm{A}_2" />.

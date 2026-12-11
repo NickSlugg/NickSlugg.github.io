@@ -1,12 +1,14 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
 
 import { fontsourceVariants } from './config/fonts.mjs';
+import { katexPlugin } from './src/lib/math/katex.ts';
 
 // https://astro.build/config
 export default defineConfig({
@@ -39,6 +41,15 @@ export default defineConfig({
       fallbacks: ['ui-serif', 'Georgia', 'serif'],
     },
   ],
+  // Astro's default Markdown processor (Sätteri), with math enabled: `$...$` and
+  // `$$...$$` are typeset by KaTeX at build time (src/lib/math/katex.ts). MDX
+  // inherits this processor, so .md and .mdx render math identically.
+  markdown: {
+    processor: satteri({
+      features: { math: true },
+      mdastPlugins: [katexPlugin],
+    }),
+  },
   // MDX for research themes and projects. It uses the same Markdown processor
   // (Astro's default, Sätteri) as .md files.
   integrations: [mdx(), react()],

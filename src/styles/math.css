@@ -1,0 +1,28 @@
+/*
+ * Mathematical typesetting: KaTeX's stylesheet (which references its fonts,
+ * bundled by Vite) plus small adjustments to fit the site.
+ *
+ * Imported by the <Math> component, and by any layout that renders Markdown
+ * or MDX content containing math.
+ */
+@import "katex/dist/katex.min.css";
+
+/*
+ * KaTeX's default size (1.21em) compensates for its Computer Modern fonts
+ * having a smaller x-height than body text. Inter's x-height is larger still,
+ * so the default is kept rather than reduced.
+ */
+
+/* Display equations: vertical rhythm on the wrapper, and horizontal
+   scrolling instead of overflowing the page on narrow screens. */
+.math-display {
+  margin-block: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* Room for tall glyphs and the scrollbar without clipping. */
+  padding-block: 0.25rem;
+}
+
+.math-display > .katex-display {
+  margin: 0;
+}
