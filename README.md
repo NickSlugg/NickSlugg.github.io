@@ -1,43 +1,73 @@
-# Astro Starter Kit: Minimal
+# nickslugg.github.io
+
+Source for the academic website of Nicholas Slugg, a PhD student in Computational Mathematics.
+
+**Live site:** <https://nickslugg.github.io>
+
+## Stack
+
+| Concern       | Choice                                                                 |
+| ------------- | ---------------------------------------------------------------------- |
+| Framework     | [Astro](https://astro.build) 7, static output                          |
+| Interactivity | React 19 islands, used only where a component is genuinely interactive |
+| Language      | TypeScript (strict)                                                    |
+| Styling       | Tailwind CSS 4 (configured in CSS via `@theme`)                        |
+| Hosting       | GitHub Pages, deployed by GitHub Actions                               |
+
+Planned additions: content collections for publications, research themes and
+projects; MDX; KaTeX math rendered at build time; a YAML-driven CV.
+
+## Requirements
+
+- Node.js **22.23.4 or newer** (CI builds with Node 24)
+- npm
+
+## Development
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install           # install dependencies
+npm run dev           # start the dev server at http://localhost:4321
+npm run check         # type-check .astro, .ts and .tsx files (astro check)
+npm run build         # build the static site into ./dist
+npm run preview       # serve ./dist locally to verify the production build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+To run the dev server in the background (useful for agents and long sessions):
 
-## 🚀 Project Structure
+```sh
+npx astro dev --background
+npx astro dev status | logs | stop
+```
 
-Inside of your Astro project, you'll see the following folders and files:
+## Project structure
 
 ```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+.github/workflows/deploy.yml   GitHub Pages deployment
+public/                        files served as-is (favicons, PDFs)
+src/pages/                     routes; each file becomes a page
+src/styles/global.css          Tailwind entry point and design tokens
+astro.config.mjs               Astro configuration
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+The structure will grow as later phases add `src/content`, `src/components`
+and `src/layouts`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Deployment
 
-Any static assets, like images, can be placed in the `public/` directory.
+Every push to `main` triggers `.github/workflows/deploy.yml`, which:
 
-## 🧞 Commands
+1. installs dependencies with npm (detected from `package-lock.json`),
+2. runs `npm run check`; **type errors fail the deployment**,
+3. runs `npm run build` and uploads `dist/` as a Pages artifact,
+4. deploys the artifact to GitHub Pages.
 
-All commands are run from the root of the project, from a terminal:
+The workflow can also be started manually from the **Actions** tab
+(*Deploy to GitHub Pages → Run workflow*).
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+Because this is a user site (`<user>.github.io`), it is served from the domain
+root and the Astro config sets no `base` path.
 
-## 👀 Want to learn more?
+### One-time repository setup
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+In **Settings → Pages**, set **Build and deployment → Source** to
+**GitHub Actions**.
