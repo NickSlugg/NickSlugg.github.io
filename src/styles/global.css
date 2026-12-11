@@ -1,1 +1,159 @@
 @import "tailwindcss";
+
+/* -------------------------------------------------------------------------
+ * Design tokens
+ *
+ * Tailwind 4 turns each token into a utility (`--color-navy` → `text-navy`,
+ * `bg-navy`, `border-navy`) and also exposes it as a CSS variable.
+ * ---------------------------------------------------------------------- */
+
+@theme {
+  /* Only the site palette is available: Tailwind's default colors are
+     removed so utilities can't drift away from the design. */
+  --color-*: initial;
+  --color-paper: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-ink: #24262a;
+  --color-muted: #626873;
+  --color-navy: #263b52;
+  --color-border: #e3e0d8;
+  --color-soft-blue: #e9eef2;
+  --color-warm-gray: #eeece6;
+
+  /* Font variables (--font-inter, --font-source-serif) are defined by
+     Astro's <Font> component, including metric-matched fallbacks. */
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-source-serif);
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Type scale: a modest ratio, with only the page title scaling with
+     the viewport. */
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.5;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
+  --text-lede: 1.1875rem;
+  --text-lede--line-height: 1.6;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.35;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.3;
+  --text-h1: clamp(2rem, 1.65rem + 1.5vw, 2.625rem);
+  --text-h1--line-height: 1.15;
+
+  /* Layout widths: `max-w-reading` and `max-w-wide`. */
+  --container-reading: 47.5rem; /* 760px */
+  --container-wide: 70rem; /* 1120px */
+
+  /* Horizontal page margin: 20px on phones, up to 32px on wide screens. */
+  --spacing-gutter: clamp(1.25rem, 4vw, 2rem);
+}
+
+/* -------------------------------------------------------------------------
+ * Layout utilities
+ *
+ * Centered columns that keep a gutter on small screens without needing an
+ * extra wrapper element: `class="layout-reading"` or `class="layout-wide"`.
+ * ---------------------------------------------------------------------- */
+
+@utility layout-reading {
+  width: min(100% - 2 * var(--spacing-gutter), var(--container-reading));
+  margin-inline: auto;
+}
+
+@utility layout-wide {
+  width: min(100% - 2 * var(--spacing-gutter), var(--container-wide));
+  margin-inline: auto;
+}
+
+/* -------------------------------------------------------------------------
+ * Base styles
+ * ---------------------------------------------------------------------- */
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-h1);
+    line-height: var(--text-h1--line-height);
+  }
+
+  h2 {
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+  }
+
+  h3 {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 600;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  /* Links: navy with a thin underline that thickens on hover. Navigation
+     components override the underline where it would be noisy. */
+  a {
+    color: var(--color-navy);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in srgb, var(--color-navy) 40%, transparent);
+  }
+
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* One visible focus style for every interactive element. */
+  :focus-visible {
+    outline: 2px solid var(--color-navy);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-soft-blue);
+    color: var(--color-ink);
+  }
+
+  hr {
+    border-color: var(--color-border);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+  }
+}

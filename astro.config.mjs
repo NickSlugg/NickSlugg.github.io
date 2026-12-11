@@ -1,9 +1,11 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
+
+import { fontsourceVariants } from './config/fonts.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +14,30 @@ export default defineConfig({
   // GitHub Pages only serves static files. This is Astro's default; stated explicitly
   // so that adding an adapter later doesn't silently change the deployment model.
   output: 'static',
+  // GitHub Pages serves each page as `<route>/index.html` at `/<route>/`. Matching that
+  // here keeps dev behaviour, internal links and canonical URLs consistent.
+  trailingSlash: 'always',
+  // Self-hosted Inter and Source Serif 4 from local Fontsource packages (see
+  // config/fonts.mjs). Astro hashes and serves the files and generates
+  // metric-matched fallbacks to limit layout shift while they load.
+  fonts: [
+    {
+      name: 'Inter',
+      cssVariable: '--font-inter',
+      provider: fontProviders.local(),
+      options: { variants: fontsourceVariants('@fontsource-variable/inter', 'inter', '100 900') },
+      fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+    },
+    {
+      name: 'Source Serif 4',
+      cssVariable: '--font-source-serif',
+      provider: fontProviders.local(),
+      options: {
+        variants: fontsourceVariants('@fontsource-variable/source-serif-4', 'source-serif-4', '200 900'),
+      },
+      fallbacks: ['ui-serif', 'Georgia', 'serif'],
+    },
+  ],
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()]

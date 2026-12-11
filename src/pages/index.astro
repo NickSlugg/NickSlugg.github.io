@@ -1,16 +1,55 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Section from '../components/Section.astro';
+import { site } from '../config/site';
+
+// Placeholder copy: replace with real details. Nothing here is factual yet.
+const role = '[Academic role, e.g. PhD student]';
+const affiliation = '[Department, University]';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <div class="layout-reading">
+    <section aria-labelledby="intro-heading" class="flex flex-col gap-8 sm:flex-row sm:items-start sm:gap-10">
+      <!-- Portrait placeholder (4:5). Will become an optimized <Image> once a photo exists. -->
+      <div
+        role="img"
+        aria-label="Portrait placeholder"
+        class="flex h-35 w-28 shrink-0 items-center justify-center border border-border bg-warm-gray text-meta text-muted"
+      >
+        Portrait
+      </div>
+
+      <div class="min-w-0">
+        <p class="text-meta tracking-wide text-muted">
+          {role} · {affiliation}
+        </p>
+        <h1 id="intro-heading" class="mt-2">{site.name}</h1>
+        <p class="mt-5 text-lede">
+          [One or two sentences introducing who you are and what you work on.]
+        </p>
+        <p class="mt-4">
+          [A short biography: background, current position, and the kinds of problems that
+          interest you. Two to four sentences is usually enough here; the CV holds the detail.]
+        </p>
+
+        <ul class="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem]">
+          <li><a href="/research/">Research</a></li>
+          <li><a href="/publications/">Publications</a></li>
+          <li><a href="/cv/">CV</a></li>
+          <li><a href="/contact/">Contact</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <Section title="Research interests" id="research-interests">
+      <p class="text-muted">[Research interests will be listed here.]</p>
+    </Section>
+
+    <Section title="Selected publications" id="selected-publications">
+      <p class="text-muted">
+        [Selected publications will appear here once the publications collection exists.]
+      </p>
+    </Section>
+  </div>
+</BaseLayout>

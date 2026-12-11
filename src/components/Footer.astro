@@ -1,0 +1,36 @@
+---
+/**
+ * Site footer: copyright notice and a few secondary links.
+ * Academic profile links (Scholar, ORCID, etc.) will come from the Contact
+ * content once real URLs exist; until then the footer points to /contact/.
+ */
+import { site } from '../config/site';
+
+// Evaluated at build time, so the year updates on the next deploy.
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-border">
+  <div
+    class="layout-wide flex flex-col gap-3 py-8 text-meta text-muted sm:flex-row sm:items-center sm:justify-between"
+  >
+    <p>&copy; {year} {site.name}</p>
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap gap-x-6 gap-y-1">
+        <li><a href="/contact/" class="footer-link">Contact</a></li>
+        <li><a href="/cv/" class="footer-link">CV</a></li>
+        <li><a href={site.repository} class="footer-link">Site source</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer-link {
+    color: var(--color-muted);
+  }
+
+  .footer-link:hover {
+    color: var(--color-ink);
+  }
+</style>

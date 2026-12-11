@@ -1,0 +1,60 @@
+---
+/**
+ * Shared page shell: <head>, skip link, header, main landmark and footer.
+ * Every page uses this layout.
+ */
+import '../styles/global.css';
+import BaseHead from '../components/BaseHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../config/site';
+
+export interface Props {
+  /** Page title. Omit on the home page to use the site name alone. */
+  title?: string;
+  /** Meta description. Falls back to the site-wide description. */
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <BaseHead title={title} description={description} />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 pt-14 pb-8 sm:pt-20">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* Hidden until focused, then shown at the top left of the page. */
+  .skip-link {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 10;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-navy);
+    color: var(--color-paper);
+    font-size: var(--text-meta);
+    text-decoration: none;
+    transform: translateY(-200%);
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+
+  /* The main landmark is focusable only so the skip link can move focus to it. */
+  main:focus {
+    outline: none;
+  }
+</style>

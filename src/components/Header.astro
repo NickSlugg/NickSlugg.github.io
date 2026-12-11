@@ -1,0 +1,121 @@
+---
+/**
+ * Site header: wordmark and primary navigation.
+ *
+ * Mobile navigation is progressively enhanced. Without JavaScript the full
+ * link list is always visible. With JavaScript, small screens get a "Menu"
+ * button (a disclosure: `aria-expanded` + `aria-controls`) that shows and
+ * hides the list; Escape closes it and returns focus to the button.
+ */
+import { nav, site } from '../config/site';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="border-b border-border" data-site-header>
+  <div class="layout-wide flex flex-wrap items-center justify-between gap-x-10 py-5">
+    <a href="/" class="wordmark font-serif text-[1.1875rem] font-medium tracking-[-0.01em]">
+      {site.name}
+    </a>
+
+    <button
+      type="button"
+      class="nav-toggle border border-border px-3 py-1 text-meta text-ink md:hidden"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+      hidden
+    >
+      Menu
+    </button>
+
+    <nav id="site-nav" aria-label="Main" class="w-full md:w-auto">
+      <ul
+        class="mt-4 flex flex-col border-t border-border pt-2 md:mt-0 md:flex-row md:gap-7 md:border-t-0 md:pt-0"
+      >
+        {
+          nav.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                class="nav-link block py-2 text-[0.9375rem] md:py-1"
+                aria-current={isCurrent(href) ? 'page' : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .wordmark {
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .nav-link {
+    color: var(--color-muted);
+    text-decoration-line: none;
+  }
+
+  .nav-link:hover {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+  }
+
+  .nav-link[aria-current='page'] {
+    color: var(--color-navy);
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+
+  .nav-toggle {
+    cursor: pointer;
+    background-color: var(--color-surface);
+    border-radius: 2px;
+  }
+
+  .nav-toggle[aria-expanded='true'] {
+    background-color: var(--color-soft-blue);
+  }
+
+  /* Collapse the list on small screens only once the script has taken over. */
+  @media (width < 48rem) {
+    [data-nav-enhanced] #site-nav[data-open='false'] {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = header?.querySelector<HTMLElement>('#site-nav');
+
+  if (header && toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.dataset.open = String(open);
+    };
+
+    setOpen(false);
+    header.dataset.navEnhanced = '';
+    toggle.hidden = false;
+
+    toggle.addEventListener('click', () => {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+</script>

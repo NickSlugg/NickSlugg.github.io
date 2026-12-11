@@ -1,0 +1,19 @@
+---
+/**
+ * A titled section of a page, separated from the previous one by a thin rule.
+ * The heading is linked to the section with `aria-labelledby`.
+ */
+export interface Props {
+  title: string;
+  /** Used for the heading id; must be unique on the page. */
+  id: string;
+}
+
+const { title, id } = Astro.props;
+const headingId = `${id}-heading`;
+---
+
+<section id={id} aria-labelledby={headingId} class="mt-14 border-t border-border pt-8">
+  <h2 id={headingId} class="mb-4">{title}</h2>
+  <slot />
+</section>

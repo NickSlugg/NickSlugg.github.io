@@ -1,0 +1,43 @@
+---
+/**
+ * Document <head> contents: metadata, canonical URL, basic social tags and fonts.
+ */
+import { Font } from 'astro:assets';
+import { site } from '../config/site';
+
+export interface Props {
+  /** Page title. Omit on the home page to use the site name alone. */
+  title?: string;
+  /** Meta description. Falls back to the site-wide description. */
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : site.name;
+// `site` is set in astro.config.mjs, so canonical URLs are always absolute.
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalURL} />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<meta name="theme-color" content="#f7f6f2" />
+
+<!-- Basic social previews; no image until a real one exists. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalURL} />
+<meta name="twitter:card" content="summary" />
+
+<!-- No preloads: the @font-face rules are inlined here, so browsers find the fonts
+     early, and only the subsets and styles a page actually uses are downloaded. -->
+<Font cssVariable="--font-inter" />
+<Font cssVariable="--font-source-serif" />
