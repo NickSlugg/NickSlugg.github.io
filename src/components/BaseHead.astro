@@ -10,9 +10,11 @@ export interface Props {
   title?: string;
   /** Meta description. Falls back to the site-wide description. */
   description?: string;
+  /** Keep the page out of search results and omit its canonical URL (e.g. 404). */
+  noindex?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 
 const fullTitle = title ? `${title} | ${site.name}` : site.name;
 // `site` is set in astro.config.mjs, so canonical URLs are always absolute.
@@ -23,7 +25,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
-<link rel="canonical" href={canonicalURL} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalURL} />}
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -34,7 +36,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 <meta property="og:site_name" content={site.name} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:url" content={canonicalURL} />
+{!noindex && <meta property="og:url" content={canonicalURL} />}
 <meta name="twitter:card" content="summary" />
 
 <!-- No preloads: the @font-face rules are inlined here, so browsers find the fonts

@@ -10,7 +10,13 @@
 import { nav, site } from '../config/site';
 
 const path = Astro.url.pathname;
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// "page" marks the link to the page being viewed; "true" marks the section a
+// detail page belongs to (e.g. Research on /research/<theme>/).
+const current = (href: string) => {
+  if (path === href) return 'page';
+  if (href !== '/' && path.startsWith(href)) return 'true';
+  return undefined;
+};
 ---
 
 <header class="border-b border-border" data-site-header>
@@ -40,7 +46,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
               <a
                 href={href}
                 class="nav-link block py-2 text-[0.9375rem] md:py-1"
-                aria-current={isCurrent(href) ? 'page' : undefined}
+                aria-current={current(href)}
               >
                 {label}
               </a>
@@ -68,7 +74,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     text-decoration-line: underline;
   }
 
-  .nav-link[aria-current='page'] {
+  .nav-link[aria-current] {
     color: var(--color-navy);
     text-decoration-line: underline;
     text-decoration-color: currentColor;

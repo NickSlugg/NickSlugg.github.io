@@ -1,0 +1,17 @@
+---
+/**
+ * Not-found page. Built as dist/404.html, which GitHub Pages serves for any
+ * path that doesn't exist. All asset and link URLs are root-relative, so it
+ * works at any depth.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+---
+
+<BaseLayout title="Page not found" description="The requested page could not be found." noindex>
+  <div class="layout-reading">
+    <PageHeader title="Page not found" lede="The page you were looking for doesn’t exist or may have moved." />
+    <!-- One line: Astro's HTML compression drops whitespace at line breaks next to tags. -->
+    <p>Try the <a href="/">home page</a>, or go to <a href="/research/">Research</a>, <a href="/publications/">Publications</a>, <a href="/projects/">Projects</a> or the <a href="/cv/">CV</a>.</p>
+  </div>
+</BaseLayout>

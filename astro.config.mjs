@@ -8,6 +8,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 
 import { fontsourceVariants } from './config/fonts.mjs';
+import { sitemap } from './config/sitemap.mjs';
 import { katexPlugin } from './src/lib/math/katex.ts';
 
 // https://astro.build/config
@@ -47,7 +48,9 @@ export default defineConfig({
   markdown: {
     // Light code-block theme to match the paper background; the default
     // (github-dark) would put near-black blocks in an otherwise light page.
-    shikiConfig: { theme: 'github-light' },
+    // github-light-default rather than github-light: every token colour meets
+    // WCAG AA (4.5:1) on its background; github-light's orange is 3.5:1.
+    shikiConfig: { theme: 'github-light-default' },
     processor: satteri({
       features: { math: true },
       mdastPlugins: [katexPlugin],
@@ -55,7 +58,8 @@ export default defineConfig({
   },
   // MDX for research themes and projects. It uses the same Markdown processor
   // (Astro's default, Sätteri) as .md files.
-  integrations: [mdx(), react()],
+  // sitemap: writes dist/sitemap.xml from the pages each build generates.
+  integrations: [mdx(), react(), sitemap()],
   vite: {
     plugins: [tailwindcss()]
   }
